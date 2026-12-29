@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import type { Expense } from "../types/Expense";
+
+const host = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+export function useExpenses() {
+    const [expenses, setExpenses] = useState<Expense[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        fetchExpenses();
+    }, []);
+
+    const fetchExpenses = async () => {
+    try {
+        const res = await fetch(`${host}/api/expenses`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setExpenses(await res.json());
+        setError(null);
+    } catch (e) {
+        console.error(e);
+        setError("Impossible de charger les dépenses");
+    } finally {
+        setLoading(false);
+    }
+    };
+
+    const addExpense = async (newExpense: Expense) => {
+        try {
+            const res = await fetch(`${host}/api/expenses`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(newExpense),
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setExpenses(prevExpenses => [...prevExpenses, newExpense]);
+            setError(null);
+        } catch (error) {
+            console.error(error);
+            setError("Impossible d'ajouter la dépense");
+        } finally {
+            setLoading(false); // Refresh the expenses list after adding a new expense
+        }   
+    }
+
+    const resetExpenses = async () => {
+        try {
+            const res = await fetch(`${host}/api/expenses/reset`, {
+                method: 'POST',
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setExpenses(await res.json());
+            setError(null);
+        } catch (error) {
+            console.error('Error resetting expenses:', error);
+            setError("Impossible de réinitialiser les dépenses");
+        } finally {
+            setLoading(false); // Refresh the expenses list after resetting
+        }
+        
+    }
+
+    return { expenses, addExpense, resetExpenses, loading, error };
+}
