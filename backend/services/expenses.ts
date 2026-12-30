@@ -1,27 +1,36 @@
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs";
+
 import type { Expense } from "../types/Expenses.ts";
+import { db } from "../src/prisma/db.ts";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const filePath = path.join(__dirname, "../data/expenses.json");
-const initialExpensesPath = path.join(__dirname, "../data/expenses.init.json");
+const initialExpenses: Omit<Expense, "id">[] = [
+    {"date": "2025-01-16", "description": "Example expense #1 from Alice", "payer": "Alice", "amount": 25.5 },
+  { "date": "2025-01-15", "description": "Example expense #2 from Bob", "payer": "Bob", "amount": 35 },
+  {"date": "2025-01-15", "description": "Example expense #3 from Alice", "payer": "Alice", "amount": 2 }
+]
 
-export function getAllExpenses(): Expense[] {
-    const rawData = fs.readFileSync(filePath, "utf-8");
-    return JSON.parse(rawData) as Expense[];
+export async function getAllExpenses(): Promise<Expense[]> {
+    const expenses = await db.orm.public.Expense.all();
+    const ret = expenses.map(expense => ({
+        id: expense.id,
+        date: expense.date,
+        description: expense.description,
+        payer: expense.payer,
+        amount: expense.amount
+    }));
+    return ret;
 }
 
-export function addExpense(newExpense: Expense): Expense {
-    const expenses = getAllExpenses();
-    expenses.push(newExpense);
-    fs.writeFileSync(filePath, JSON.stringify(expenses, null, 2), "utf-8");
-    return newExpense;
+export async function addExpense(newExpense: Expense): Promise<Expense> {
+    const expenses = await db.orm.public.Expense.create({
+        description: newExpense.description,
+        payer: newExpense.payer,
+        amount: newExpense.amount
+    });
+    return expenses as Expense;
 }
 
-export function resetExpenses(): Expense[] {
-    const initialExpensesJson = fs.readFileSync(initialExpensesPath, "utf-8");
-    fs.writeFileSync(filePath, initialExpensesJson, "utf-8");
-    return JSON.parse(initialExpensesJson) as Expense[];
+export async function resetExpenses(): Promise<Expense[]> {
+    await db.orm.public.Expense.where((e) => e.id.gt(0)).deleteAll();
+    await db.orm.public.Expense.createAll(initialExpenses);
+    return getAllExpenses();
 }

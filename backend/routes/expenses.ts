@@ -2,9 +2,9 @@ import { Router } from "express";
 import { addExpense, getAllExpenses, resetExpenses } from "../services/expenses.ts";
 const expenseRouter = Router();
 
-expenseRouter.get("/expenses", (req, res) => {
+expenseRouter.get("/expenses", async (req, res) => {
     try {
-        const expenses = getAllExpenses();
+        const expenses = await getAllExpenses();
         return res.status(200).json(expenses);
     } catch (error) {
         console.error(error);
@@ -13,10 +13,10 @@ expenseRouter.get("/expenses", (req, res) => {
     }
 });
 
-expenseRouter.post("/expenses", (req, res) => {
+expenseRouter.post("/expenses", async (req, res) => {
     try {
         const newExpense = req.body;
-        addExpense(newExpense);
+        await addExpense(newExpense);
         return res.status(201).json(newExpense);
     } catch (error) {
         console.error(error);
@@ -25,9 +25,9 @@ expenseRouter.post("/expenses", (req, res) => {
     }
 });
 
-expenseRouter.post("/expenses/reset", (req, res) => {
+expenseRouter.post("/expenses/reset", async (req, res) => {
     try {
-        const expenses = resetExpenses();
+        const expenses = await resetExpenses();
         return res.status(200).json(expenses);
     } catch (error) {
         console.error(error);

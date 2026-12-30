@@ -1,12 +1,11 @@
-import type { Expense } from "../types/Expense";
+import type {NewExpense } from "../types/Expense";
 
 interface ExpenseAddProps {
-    addExpense: (expense: Expense) => void;
+    addExpense: (expense: NewExpense) => void;
 }
 export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
     const handleAddClick = () => {
-        const newExpense: Expense = {
-            id: Date.now().toString(),
+        const newExpense: NewExpense = {
             date: new Date().toISOString(),
             description: `New expense ${Date.now()}`,
             payer: Math.random() < 0.5 ? "Alice" : "Bob",

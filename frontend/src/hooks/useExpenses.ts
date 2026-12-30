@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Expense } from "../types/Expense";
+import type { Expense, NewExpense } from "../types/Expense";
 
 const host = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -26,7 +26,7 @@ export function useExpenses() {
     }
     };
 
-    const addExpense = async (newExpense: Expense) => {
+    const addExpense = async (newExpense: NewExpense) => {
         try {
             const res = await fetch(`${host}/api/expenses`, {
                 method: 'POST',
@@ -36,7 +36,8 @@ export function useExpenses() {
                 body: JSON.stringify(newExpense),
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            setExpenses(prevExpenses => [...prevExpenses, newExpense]);
+            const response = await res.json();
+            setExpenses(prevExpenses => [...prevExpenses, response as Expense]);
             setError(null);
         } catch (error) {
             console.error(error);
