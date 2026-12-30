@@ -8,10 +8,21 @@ const initialExpenses: Omit<Expense, "id">[] = [
   {"date": "2025-01-15", "description": "Example expense #3 from Alice", "payerId": 1, "amount": 2 }
 ]
 
-export async function getAllExpenses(): Promise<Expense[]> {
-    return db.orm.public.Expense
-    .include("payer", (u) => u.select("id", "name"))
-    .all();
+interface ExpenseFilter {
+    amount?: number;
+    payerId?: number;
+}
+
+export async function getAllExpenses(filter: ExpenseFilter = {}): Promise<Expense[]> {
+    let query = db.orm.public.Expense
+    .include("payer", (u) => u.select("id", "name"));
+
+    const { amount, payerId } = filter;
+    if (amount !== undefined) query = query.where((e) => e.amount.gte(amount));
+    if (payerId !== undefined) query = query.where((e) => e.payerId.eq(payerId));
+
+    return query.all();
+
 }
 
 export async function addExpense(newExpense: NewExpense) {
@@ -30,5 +41,5 @@ export async function addExpense(newExpense: NewExpense) {
 export async function resetExpenses(): Promise<Expense[]> {
     await db.orm.public.Expense.where((e) => e.id.gt(0)).deleteAll();
     await db.orm.public.Expense.createAll(initialExpenses);
-    return getAllExpenses();
+    return getAllExpenses({});
 }

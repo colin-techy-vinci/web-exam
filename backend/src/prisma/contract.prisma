@@ -13,6 +13,8 @@ model Expense {
   payer        User     @relation("PayerExpenses", fields: [payerId], references: [id])
   payerId      Int
   participants User[]   @relation("ParticipantExpenses")
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId Int?
 }
 
 
@@ -45,4 +47,11 @@ model Transfer {
   sourceId  Int
   target    User   @relation("UserTransfersTarget", fields: [targetId], references: [id])
   targetId  Int
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  color    String
+  expenses Expense[]
 }

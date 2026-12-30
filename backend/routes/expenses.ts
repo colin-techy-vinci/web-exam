@@ -10,9 +10,18 @@ const newExpenseSchema = z.object({
   amount: z.number().positive(),
 });
 
+const filterSchema = z.object({
+  amount: z.coerce.number().min(0).optional(),
+  payerId: z.coerce.number().int().positive().optional(),
+});
+
 expenseRouter.get("/expenses", async (req, res) => {
     try {
-        const expenses = await getAllExpenses();
+        const parsed = filterSchema.safeParse(req.query);
+        if (!parsed.success) {
+        return res.status(400).json({ error: parsed.error.message });
+        }
+        const expenses = await getAllExpenses(parsed.data);
         return res.status(200).json(expenses);
     } catch (error) {
         console.error(error);

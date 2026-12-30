@@ -2,6 +2,7 @@ import { ExpenseItem } from "../components/ExpenseItem";
 import { ExpenseAdd } from "../components/ExpenseAdd";
 import { useExpenses } from "../hooks/useExpenses";
 import { useUsers } from "../hooks/useUsers";
+import { ExpenseSearch } from "../components/ExpenseSearch";
 
 
 
@@ -22,6 +23,7 @@ export default function Home() {
             <h1>Gestion des dépenses</h1>
             <button onClick={expenses.resetExpenses}>Reset Expenses</button>
             <ExpenseAdd addExpense={expenses.addExpense} users={users.users} />
+            <ExpenseSearch users={users.users} fetchExpenses={expenses.fetchExpenses} />
             {expenses.expenses.map((expense) => (
                 <ExpenseItem key={expense.id} expense={expense} />
             ))}

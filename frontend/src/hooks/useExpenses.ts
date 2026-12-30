@@ -3,6 +3,10 @@ import type { Expense, NewExpense } from "../types/Expense";
 
 const host = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
+interface ExpenseFilter {
+    amount?: number;
+    payerId?: number;
+}
 export function useExpenses() {
     const [expenses, setExpenses] = useState<Expense[]>([]);
     const [loading, setLoading] = useState(true);
@@ -12,11 +16,20 @@ export function useExpenses() {
         fetchExpenses();
     }, []);
 
-    const fetchExpenses = async () => {
+    const fetchExpenses = async (filter?: ExpenseFilter) => {
     try {
-        const res = await fetch(`${host}/api/expenses`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setExpenses(await res.json());
+        if (filter) {
+            const queryParams = new URLSearchParams();
+            if (filter.amount !== undefined) queryParams.append('amount', filter.amount.toString());
+            if (filter.payerId !== undefined) queryParams.append('payerId', filter.payerId.toString());
+            const res = await fetch(`${host}/api/expenses?${queryParams.toString()}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setExpenses(await res.json());
+        } else {
+            const res = await fetch(`${host}/api/expenses`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            setExpenses(await res.json());
+        }
         setError(null);
     } catch (e) {
         console.error(e);
@@ -64,5 +77,5 @@ export function useExpenses() {
         
     }
 
-    return { expenses, addExpense, resetExpenses, loading, error };
+    return { expenses, fetchExpenses,addExpense, resetExpenses, loading, error };
 }

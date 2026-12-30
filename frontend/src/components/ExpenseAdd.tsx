@@ -52,7 +52,7 @@ export function ExpenseAdd({ addExpense, users }: ExpenseAddProps) {
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div>
                         <label>Date:</label>
-                        <input type="date" {...register("date")} />
+                        <input defaultValue={new Date().toISOString().split('T')[0]} type="date" {...register("date")} />
                         {errors.date && <span>{errors.date.message}</span>}
                     </div>
                     <div>
