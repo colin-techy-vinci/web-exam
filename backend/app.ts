@@ -2,6 +2,7 @@ import express from 'express';
 import logger from 'morgan';
 import expenseRouter from './routes/expenses.ts';
 import cors from 'cors';
+import userRouter from './routes/user.ts';
 
 const app = express();
 
@@ -20,5 +21,6 @@ app.use(
 );
 
 app.use('/api', expenseRouter)
+app.use('/api', userRouter)
 
 export default app;

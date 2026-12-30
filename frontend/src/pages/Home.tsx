@@ -1,11 +1,14 @@
 import { ExpenseItem } from "../components/ExpenseItem";
 import { ExpenseAdd } from "../components/ExpenseAdd";
 import { useExpenses } from "../hooks/useExpenses";
+import { useUsers } from "../hooks/useUsers";
 
 
 
 export default function Home() {
     const expenses = useExpenses();
+
+    const users = useUsers();
 
     if (expenses.loading) {
         return <div>Loading...</div>;
@@ -18,7 +21,7 @@ export default function Home() {
         <div className="home">
             <h1>Gestion des dépenses</h1>
             <button onClick={expenses.resetExpenses}>Reset Expenses</button>
-            <ExpenseAdd addExpense={expenses.addExpense} />
+            <ExpenseAdd addExpense={expenses.addExpense} users={users.users} />
             {expenses.expenses.map((expense) => (
                 <ExpenseItem key={expense.id} expense={expense} />
             ))}

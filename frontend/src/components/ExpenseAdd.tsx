@@ -3,20 +3,23 @@ import type {NewExpense } from "../types/Expense";
 import { useState } from "react";
 import * as  z  from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { User } from "../types/User";
 
 interface ExpenseAddProps {
     addExpense: (expense: NewExpense) => void;
+    users: User[];
 }
 const schema = z.object({
   date: z.string(),
   description: z.string().max(200, { message: "Description must be at most 200 characters" }).nullish(),
-  payer: z.enum(["Alice", "Bob"], { message: "Payer must be either Alice or Bob" }),
+  payerId: z.number({ message: "Payer is required" }).int().positive({ message: "Payer must be a positive integer" }),
   amount: z.number({ message: "Amount is required" })
          .positive({ message: "Amount must be positive" }),
 })
 
 
-export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
+
+export function ExpenseAdd({ addExpense, users }: ExpenseAddProps) {
     const {
     register,
     handleSubmit,
@@ -26,11 +29,12 @@ export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
     });
     const [form , setForm] = useState<boolean>(false);
 
+
     const onSubmit = (data: z.infer<typeof schema>) => {
         const newExpense: NewExpense = {
             date: data.date,
             description: data.description || null,
-            payer: data.payer,
+            payerId: data.payerId,
             amount: data.amount,
         };
         addExpense(newExpense);
@@ -58,8 +62,12 @@ export function ExpenseAdd({ addExpense }: ExpenseAddProps) {
                     </div>
                     <div>
                         <label>Payer:</label>
-                        <input type="text" {...register("payer")} />
-                        {errors.payer && <span>{errors.payer.message}</span>}
+                        <select {...register("payerId", { valueAsNumber: true })}>
+                            <option value="">-- Choisir --</option>
+                            {users.map((user) => (
+                                <option key={user.id} value={user.id}>{user.name}</option>
+                            ))}
+                        </select>
                     </div>
                     <div>
                         <label>Amount:</label>

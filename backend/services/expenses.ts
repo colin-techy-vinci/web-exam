@@ -3,32 +3,28 @@ import type { Expense, NewExpense } from "../types/Expenses.ts";
 import { db } from "../src/prisma/db.ts";
 
 const initialExpenses: Omit<Expense, "id">[] = [
-    {"date": "2025-01-16", "description": "Example expense #1 from Alice", "payer": "Alice", "amount": 25.5 },
-  { "date": "2025-01-15", "description": "Example expense #2 from Bob", "payer": "Bob", "amount": 35 },
-  {"date": "2025-01-15", "description": "Example expense #3 from Alice", "payer": "Alice", "amount": 2 }
+    {"date": "2025-01-16", "description": "Example expense #1 from Alice", "payerId": 1, "amount": 25.5 },
+  { "date": "2025-01-15", "description": "Example expense #2 from Bob", "payerId": 2, "amount": 35 },
+  {"date": "2025-01-15", "description": "Example expense #3 from Alice", "payerId": 1, "amount": 2 }
 ]
 
 export async function getAllExpenses(): Promise<Expense[]> {
-    const expenses = await db.orm.public.Expense.all();
-    const ret = expenses.map(expense => ({
-        id: expense.id,
-        date: expense.date,
-        description: expense.description,
-        payer: expense.payer,
-        amount: expense.amount
-    }));
-    return ret;
+    return db.orm.public.Expense
+    .include("payer", (u) => u.select("id", "name"))
+    .all();
 }
 
-export async function addExpense(newExpense: NewExpense): Promise<Expense> {
+export async function addExpense(newExpense: NewExpense) {
 
     const expenses = await db.orm.public.Expense.create({
         date: newExpense.date,
         description: newExpense.description || null,
-        payer: newExpense.payer,
+        payerId: newExpense.payerId,
         amount: newExpense.amount
     });
-    return expenses as Expense;
+    
+    return db.orm.public.Expense
+    .include("payer", (u) => u.select("id", "name")).where((e) => e.id.eq(expenses.id)).first();
 }
 
 export async function resetExpenses(): Promise<Expense[]> {

@@ -6,7 +6,7 @@ const expenseRouter = Router();
 const newExpenseSchema = z.object({
   date: z.iso.date(),
   description: z.string().max(200).nullish(),
-  payer: z.enum(["Alice", "Bob"]),
+  payerId: z.number().int().positive(),
   amount: z.number().positive(),
 });
 
@@ -28,6 +28,7 @@ expenseRouter.post("/expenses", async (req, res) => {
             return res.status(400).json({ error: parsed.error.message });
         }
         const created = await addExpense(parsed.data);
+    
         return res.status(201).json(created);
     } catch (error) {
         console.error(error);

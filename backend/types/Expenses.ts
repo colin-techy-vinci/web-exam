@@ -2,13 +2,13 @@ export interface Expense {
   id: number;
   date: string;
   description: string | null;
-  payer: string;
+  payerId: number;
   amount: number;
 }
 
 export interface NewExpense {
   date: string;
   description?: string | null;
-  payer: string;
+  payerId: number;
   amount: number;
 }
