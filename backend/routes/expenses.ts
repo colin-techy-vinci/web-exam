@@ -1,6 +1,14 @@
 import { Router } from "express";
 import { addExpense, getAllExpenses, resetExpenses } from "../services/expenses.ts";
+import * as z from "zod";
 const expenseRouter = Router();
+
+const newExpenseSchema = z.object({
+  date: z.iso.date(),
+  description: z.string().max(200).nullish(),
+  payer: z.enum(["Alice", "Bob"]),
+  amount: z.number().positive(),
+});
 
 expenseRouter.get("/expenses", async (req, res) => {
     try {
@@ -15,9 +23,12 @@ expenseRouter.get("/expenses", async (req, res) => {
 
 expenseRouter.post("/expenses", async (req, res) => {
     try {
-        const newExpense = req.body;
-        await addExpense(newExpense);
-        return res.status(201).json(newExpense);
+        const parsed = newExpenseSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: parsed.error.message });
+        }
+        const created = await addExpense(parsed.data);
+        return res.status(201).json(created);
     } catch (error) {
         console.error(error);
         const message = error instanceof Error ? error.message : "Unknown error";

@@ -30,7 +30,7 @@
                 }
               },
               "description": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -102,7 +102,7 @@
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -134,7 +134,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0fc48976ce2cfaeceacec310a93c10f4ead670c306e10a503c9fb7de799a5bf5"
+    "storageHash": "c16504d701f5ca0e4e88bb7f73de8a3d707d9fedf39ab89d75af3c0d726e5bd0"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

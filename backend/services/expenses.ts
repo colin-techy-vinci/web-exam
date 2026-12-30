@@ -1,5 +1,5 @@
 
-import type { Expense } from "../types/Expenses.ts";
+import type { Expense, NewExpense } from "../types/Expenses.ts";
 import { db } from "../src/prisma/db.ts";
 
 const initialExpenses: Omit<Expense, "id">[] = [
@@ -20,9 +20,11 @@ export async function getAllExpenses(): Promise<Expense[]> {
     return ret;
 }
 
-export async function addExpense(newExpense: Expense): Promise<Expense> {
+export async function addExpense(newExpense: NewExpense): Promise<Expense> {
+
     const expenses = await db.orm.public.Expense.create({
-        description: newExpense.description,
+        date: newExpense.date,
+        description: newExpense.description || null,
         payer: newExpense.payer,
         amount: newExpense.amount
     });

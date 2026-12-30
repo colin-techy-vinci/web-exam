@@ -8,9 +8,11 @@ export function ExpenseItem({ expense }: ExpenseItemsProps) {
     return (
         <div>
             <div key={expense.id}>
-                <p>{expense.description}</p>
+                {expense.description && <p>{expense.description}</p>}
                 <p>{expense.payer}</p>
                 <p>{expense.amount.toFixed(2)}$</p>
+                <p>{expense.date}</p>
+                <p>-------------------------------</p>
             </div>
         </div>
     );
