@@ -11,4 +11,5 @@ export interface NewExpense {
   description?: string | null;
   payerId: number;
   amount: number;
+  categoryId: number;
 }

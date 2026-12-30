@@ -6,6 +6,7 @@ const host = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 interface ExpenseFilter {
     amount?: number;
     payerId?: number;
+    categoryId?: number;
 }
 export function useExpenses() {
     const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -22,6 +23,7 @@ export function useExpenses() {
             const queryParams = new URLSearchParams();
             if (filter.amount !== undefined) queryParams.append('amount', filter.amount.toString());
             if (filter.payerId !== undefined) queryParams.append('payerId', filter.payerId.toString());
+            if (filter.categoryId !== undefined) queryParams.append('categoryId', filter.categoryId.toString());
             const res = await fetch(`${host}/api/expenses?${queryParams.toString()}`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             setExpenses(await res.json());

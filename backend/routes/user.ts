@@ -1,7 +1,5 @@
 import { Router } from "express";
 import { db } from "../src/prisma/db.ts";
-import type { User } from "../types/Users.ts";
-
 
 const userRouter = Router();
 

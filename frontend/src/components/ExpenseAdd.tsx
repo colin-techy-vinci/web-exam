@@ -4,10 +4,12 @@ import { useState } from "react";
 import * as  z  from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { User } from "../types/User";
+import type { Category } from "../types/Categories";
 
 interface ExpenseAddProps {
     addExpense: (expense: NewExpense) => void;
     users: User[];
+    categories: Category[];
 }
 const schema = z.object({
   date: z.string(),
@@ -15,11 +17,13 @@ const schema = z.object({
   payerId: z.number({ message: "Payer is required" }).int().positive({ message: "Payer must be a positive integer" }),
   amount: z.number({ message: "Amount is required" })
          .positive({ message: "Amount must be positive" }),
+  categoryId: z.number({ message: "Category is required" }).int().positive(),
 })
 
 
 
-export function ExpenseAdd({ addExpense, users }: ExpenseAddProps) {
+
+export function ExpenseAdd({ addExpense, users, categories }: ExpenseAddProps) {
     const {
     register,
     handleSubmit,
@@ -36,6 +40,7 @@ export function ExpenseAdd({ addExpense, users }: ExpenseAddProps) {
             description: data.description || null,
             payerId: data.payerId,
             amount: data.amount,
+            categoryId: data.categoryId,
         };
         addExpense(newExpense);
         setForm(false);
@@ -73,6 +78,19 @@ export function ExpenseAdd({ addExpense, users }: ExpenseAddProps) {
                         <label>Amount:</label>
                         <input type="number" step="0.01" {...register("amount", { valueAsNumber: true})} />
                         {errors.amount && <span>{errors.amount.message}</span>}
+                    </div>
+                    <div>
+                        <label>Category:</label>
+                        <select {...register("categoryId", { valueAsNumber: true })}>
+                            <option value="">-- Choisir --</option>
+                            {categories.map((category) => (
+                                <option key={category.id} value={category.id}>{category.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
+                        {errors.payerId && <span>{errors.payerId.message}</span>}
+                        {errors.categoryId && <span>{errors.categoryId.message}</span>}
                     </div>
                     <button type="submit">Submit</button>
                 </form>

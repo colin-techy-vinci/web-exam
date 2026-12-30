@@ -5,10 +5,11 @@ async function main() {
     {name: "Alice", email: "alice@example.com"},
     {name: "Bob", email: "bob@example.com"}
   ]);
+
   const expenses = await db.orm.public.Expense.createAll([
-    {date: "2025-01-16", description: "Example expense #1 from Alice", payerId: 1, amount: 25.5 },
-    {date: "2025-01-15", description: "Example expense #2 from Bob", payerId: 2, amount: 35 },
-    {date: "2025-01-15", description: "Example expense #3 from Alice", payerId: 1, amount: 2 }
+    {date: "2025-01-16", description: "Example expense #1 from Alice", payerId: 1, amount: 25.5},
+    {date: "2025-01-15", description: "Example expense #2 from Bob", payerId: 2, amount: 35},
+    {date: "2025-01-15", description: "Example expense #3 from Alice", payerId: 1, amount: 2.5 }
   ]);
   console.log(expenses);
 

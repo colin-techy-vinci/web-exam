@@ -4,6 +4,7 @@ export interface Expense {
   description: string | null;
   payer: { id: number; name: string };
   amount: number;
+  category: {id: number; name: string; color: string };
 }
 
 export interface NewExpense {
@@ -11,4 +12,5 @@ export interface NewExpense {
   description: string | null;
   payerId: number;
   amount: number;
+  categoryId: number;
 }

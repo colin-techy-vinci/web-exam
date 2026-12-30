@@ -8,11 +8,13 @@ const newExpenseSchema = z.object({
   description: z.string().max(200).nullish(),
   payerId: z.number().int().positive(),
   amount: z.number().positive(),
+ categoryId: z.number().int().positive(),
 });
 
 const filterSchema = z.object({
   amount: z.coerce.number().min(0).optional(),
   payerId: z.coerce.number().int().positive().optional(),
+  categoryId: z.coerce.number().int().positive().optional(),
 });
 
 expenseRouter.get("/expenses", async (req, res) => {

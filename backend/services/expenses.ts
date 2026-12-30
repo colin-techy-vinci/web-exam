@@ -11,15 +11,18 @@ const initialExpenses: Omit<Expense, "id">[] = [
 interface ExpenseFilter {
     amount?: number;
     payerId?: number;
+    categoryId?: number;
 }
 
 export async function getAllExpenses(filter: ExpenseFilter = {}): Promise<Expense[]> {
     let query = db.orm.public.Expense
-    .include("payer", (u) => u.select("id", "name"));
+    .include("payer", (u) => u.select("id", "name"))
+    .include("category", (c) => c.select("id", "name", "color"));
 
-    const { amount, payerId } = filter;
+    const { amount, payerId, categoryId } = filter;
     if (amount !== undefined) query = query.where((e) => e.amount.gte(amount));
     if (payerId !== undefined) query = query.where((e) => e.payerId.eq(payerId));
+    if (categoryId !== undefined) query = query.where((e) => e.categoryId.eq(categoryId));
 
     return query.all();
 
@@ -31,11 +34,12 @@ export async function addExpense(newExpense: NewExpense) {
         date: newExpense.date,
         description: newExpense.description || null,
         payerId: newExpense.payerId,
-        amount: newExpense.amount
+        amount: newExpense.amount,
+        categoryId: newExpense.categoryId
     });
     
     return db.orm.public.Expense
-    .include("payer", (u) => u.select("id", "name")).where((e) => e.id.eq(expenses.id)).first();
+    .include("payer", (u) => u.select("id", "name")).include("category", (c) => c.select("id", "name", "color")).where((e) => e.id.eq(expenses.id)).first();
 }
 
 export async function resetExpenses(): Promise<Expense[]> {
